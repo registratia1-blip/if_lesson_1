@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Условный оператор и логика — Полный конспект</title>
+    <style>
+        :root {
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+            --bg-page: #f0f2f5;
+            --color-cmp: #3b82f6; 
+            --color-log: #8b5cf6; 
+            --color-truth: #10b981; 
+            --color-ex: #f59e0b; 
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            font-family: var(--font-sans); 
+            background: var(--bg-page); 
+            color: #1e293b;
+            line-height: 1.5;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .tab-bar { 
+            display: flex; 
+            background: #f1f5f9;
+            padding: 10px;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tab { 
+            flex: 1;
+            min-width: 120px;
+            padding: 12px; 
+            font-size: 13px; 
+            font-weight: 700;
+            border: none;
+            border-radius: 12px; 
+            cursor: pointer; 
+            background: white; 
+            color: #64748b;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+
+        .tab.active[data-ch="cmp"] { background: var(--color-cmp); color: white; }
+        .tab.active[data-ch="log"] { background: var(--color-log); color: white; }
+        .tab.active[data-ch="truth"] { background: var(--color-truth); color: white; }
+        .tab.active[data-ch="ex"] { background: var(--color-ex); color: white; }
+
+        .chapter-header {
+            padding: 3rem 2rem;
+            color: white;
+            position: relative;
+        }
+
+        .panel[id="cmp"] .chapter-header { background: var(--color-cmp); }
+        .panel[id="log"] .chapter-header { background: var(--color-log); }
+        .panel[id="truth"] .chapter-header { background: var(--color-truth); }
+        .panel[id="ex"] .chapter-header { background: var(--color-ex); }
+
+        .chapter-header h1 { font-size: 32px; margin-bottom: 8px; }
+        .chapter-header p { opacity: 0.9; font-size: 16px; }
+
+        .content { padding: 2rem; }
+
+        .section { margin-bottom: 2.5rem; }
+        .section-title { 
+            font-size: 18px; 
+            font-weight: 700; 
+            margin-bottom: 1rem; 
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+
+        .card { 
+            background: #ffffff; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 16px; 
+            padding: 1rem; 
+        }
+        .card .label { font-size: 11px; text-transform: uppercase; color: #64748b; margin-bottom: 6px; font-weight: 700; }
+        .card .code { font-family: var(--font-mono); font-size: 15px; color: #0f172a; font-weight: 600; }
+        .card .desc { font-size: 12px; color: #64748b; margin-top: 4px; }
+
+        /* Остаток от деления спец-блок */
+        .mod-box { 
+            background: #f8fafc; 
+            border-radius: 12px; 
+            padding: 1rem; 
+            font-family: var(--font-mono); 
+            font-size: 14px;
+            margin-top: 12px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        /* Таблицы истинности */
+        .truth-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+        .truth-table th { background: #f1f5f9; padding: 10px; font-size: 13px; border: 1px solid #e2e8f0; }
+        .truth-table td { padding: 10px; text-align: center; border: 1px solid #e2e8f0; font-family: var(--font-mono); }
+        .t1 { color: #059669; font-weight: 700; }
+        .f0 { color: #dc2626; }
+
+        /* Примеры */
+        .example-row { 
+            background: #f8fafc; 
+            border-left: 4px solid #cbd5e1; 
+            padding: 12px 16px; 
+            margin-bottom: 8px; 
+            border-radius: 0 12px 12px 0;
+        }
+        .panel[id="ex"] .example-row { border-left-color: var(--color-ex); }
+        .ex-code { font-family: var(--font-mono); font-weight: 600; font-size: 14px; }
+        .ex-desc { font-size: 13px; color: #64748b; margin-top: 2px; }
+
+        .priority-row { 
+            display: flex; align-items: center; gap: 15px; 
+            padding: 12px; background: white; border: 1px solid #e2e8f0; 
+            border-radius: 12px; margin-bottom: 8px; 
+        }
+        .p-num { width: 24px; height: 24px; background: #f1f5f9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; }
+
+        .panel { display: none; animation: fadeIn 0.3s ease; }
+        .panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="tab-bar">
+        <button class="tab active" data-ch="cmp" onclick="show('cmp')">1. СРАВНЕНИЕ</button>
+        <button class="tab" data-ch="log" onclick="show('log')">2. ЛОГИКА</button>
+        <button class="tab" data-ch="truth" onclick="show('truth')">3. ТАБЛИЦЫ</button>
+        <button class="tab" data-ch="ex" onclick="show('ex')">4. ПРИМЕРЫ</button>
+    </div>
+
+    <div id="cmp" class="panel active">
+        <div class="chapter-header">
+            <h1>Глава 1: Операторы сравнения</h1>
+            <p>Фундаментальные правила сопоставления значений</p>
+        </div>
+        <div class="content">
+            <div class="section">
+                <div class="section-title">Базовые операторы</div>
+                <div class="grid-cards">
+                    <div class="card"><div class="label">Больше</div><div class="code">x > y</div><div class="desc">x строго больше y</div></div>
+                    <div class="card"><div class="label">Меньше</div><div class="code">x < y</div><div class="desc">x строго меньше y</div></div>
+                    <div class="card"><div class="label">Больше или равно</div><div class="code">x >= y</div><div class="desc">x ≥ y</div></div>
+                    <div class="card"><div class="label">Меньше или равно</div><div class="code">x <= y</div><div class="desc">x ≤ y</div></div>
+                    <div class="card"><div class="label">Равно</div><div class="code">x == y</div><div class="desc">x равно y</div></div>
+                    <div class="card"><div class="label">Не равно</div><div class="code">x != y</div><div class="desc">x не равно y</div></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Делимость через остаток (%)</div>
+                <div class="grid-cards">
+                    <div class="card"><div class="label">Чётное</div><div class="code">x % 2 == 0</div><div class="desc">Остаток равен 0</div></div>
+                    <div class="card"><div class="label">Нечётное</div><div class="code">x % 2 != 0</div><div class="desc">Остаток не равен 0</div></div>
+                    <div class="card"><div class="label">Кратное 3</div><div class="code">x % 3 == 0</div><div class="desc">Делится без остатка</div></div>
+                    <div class="card"><div class="label">Некратное 5</div><div class="code">x % 5 != 0</div><div class="desc">Есть остаток при делении</div></div>
+                </div>
+                <div class="mod-box">
+                    13 % 2 = <b>1</b> &nbsp;&nbsp; 13 % 7 = <b>6</b> &nbsp;&nbsp; 10 % 2 = <b>0</b> &nbsp;&nbsp; 15 % 5 = <b>0</b>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="log" class="panel">
+        <div class="chapter-header">
+            <h1>Глава 2: Логические операторы</h1>
+            <p>Построение сложных условий и приоритеты выполнения</p>
+        </div>
+        <div class="content">
+            <div class="section">
+                <div class="section-title">Основные связки</div>
+                <div class="priority-row">
+                    <div style="font-family:var(--font-mono); font-size:20px; color:var(--color-log); min-width:40px;">&&</div>
+                    <div><b>И (Умножение)</b> — Истинно, только если ОБА условия истинны.</div>
+                </div>
+                <div class="priority-row">
+                    <div style="font-family:var(--font-mono); font-size:20px; color:var(--color-log); min-width:40px;">||</div>
+                    <div><b>ИЛИ (Сложение)</b> — Истинно, если хотя бы ОДНО условие истинно.</div>
+                </div>
+                <div class="priority-row">
+                    <div style="font-family:var(--font-mono); font-size:20px; color:var(--color-log); min-width:40px;">!</div>
+                    <div><b>НЕ (Отрицание)</b> — Инвертирует значение: !(x > 2) это x <= 2.</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Приоритет операторов</div>
+                <div class="priority-row"><div class="p-num">1</div><div style="min-width:30px; font-family:var(--font-mono);">!</div><div>Выполняется первым (как минус)</div></div>
+                <div class="priority-row"><div class="p-num">2</div><div style="min-width:30px; font-family:var(--font-mono);">&&</div><div>Выполняется вторым (как умножение)</div></div>
+                <div class="priority-row"><div class="p-num">3</div><div style="min-width:30px; font-family:var(--font-mono);">||</div><div>Выполняется последним (как сложение)</div></div>
+                <div class="mod-box" style="font-family:var(--font-sans); font-size:13px;">
+                    <b>Совет:</b> Используй скобки для ясности:<br>
+                    <code style="display:block; margin-top:5px; color:#334155;">(А % 2 == 0 && Б % 2 != 0) || (Б % 2 == 0 && А % 2 != 0)</code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="truth" class="panel">
+        <div class="chapter-header">
+            <h1>Глава 3: Таблицы истинности</h1>
+            <p>0 = Ложь, 1 = Истина</p>
+        </div>
+        <div class="content">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                <div>
+                    <div class="section-title">И (&&)</div>
+                    <table class="truth-table">
+                        <tr><th>A</th><th>B</th><th>A && B</th></tr>
+                        <tr><td class="f0">0</td><td class="f0">0</td><td class="f0">0</td></tr>
+                        <tr><td class="f0">0</td><td class="t1">1</td><td class="f0">0</td></tr>
+                        <tr><td class="t1">1</td><td class="f0">0</td><td class="f0">0</td></tr>
+                        <tr><td class="t1">1</td><td class="t1">1</td><td class="t1">1</td></tr>
+                    </table>
+                </div>
+                <div>
+                    <div class="section-title">ИЛИ (||)</div>
+                    <table class="truth-table">
+                        <tr><th>A</th><th>B</th><th>A || B</th></tr>
+                        <tr><td class="f0">0</td><td class="f0">0</td><td class="f0">0</td></tr>
+                        <tr><td class="f0">0</td><td class="t1">1</td><td class="t1">1</td></tr>
+                        <tr><td class="t1">1</td><td class="f0">0</td><td class="t1">1</td></tr>
+                        <tr><td class="t1">1</td><td class="t1">1</td><td class="t1">1</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div style="margin-top:20px; max-width:250px;">
+                <div class="section-title">НЕ (!)</div>
+                <table class="truth-table">
+                    <tr><th>A</th><th>!A</th></tr>
+                    <tr><td class="f0">0</td><td class="t1">1</td></tr>
+                    <tr><td class="t1">1</td><td class="f0">0</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="ex" class="panel">
+        <div class="chapter-header">
+            <h1>Глава 4: Типовые задачи</h1>
+            <p>Готовые шаблоны для использования в коде</p>
+        </div>
+        <div class="content">
+            <div class="example-row"><div class="ex-code">x > 0</div><div class="ex-desc">Число положительное</div></div>
+            <div class="example-row"><div class="ex-code">x < 0</div><div class="ex-desc">Число отрицательное</div></div>
+            <div class="example-row"><div class="ex-code">x > y</div><div class="ex-desc">x больше y (нахождение максимума)</div></div>
+            <div class="example-row"><div class="ex-code">x > 0 && x % 2 == 0</div><div class="ex-desc">Положительное И чётное</div></div>
+            <div class="example-row"><div class="ex-code">x % 2 == 0 && x % 10 == 0</div><div class="ex-desc">Кратно 2 и 10 одновременно</div></div>
+            <div class="example-row"><div class="ex-code">A > 100 && B > 100</div><div class="ex-desc">Оба числа больше 100</div></div>
+            <div class="example-row"><div class="ex-code">A > 0 || B > 0</div><div class="ex-desc">Хотя бы одно число положительное</div></div>
+            <div class="example-row"><div class="ex-code">!(x > 2)</div><div class="ex-desc">Не верно, что x > 2 (эквивалентно x <= 2)</div></div>
+            <div class="example-row"><div class="ex-code">10 < x && x <= 20</div><div class="ex-desc">x в диапазоне (10; 20]</div></div>
+            <div class="example-row"><div class="ex-code">(А % 2 == 0 && Б % 2 != 0) || (Б % 2 == 0 && А % 2 != 0)</div><div class="ex-desc">Ровно одно из двух чётное (XOR)</div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+function show(id) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.currentTarget.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
